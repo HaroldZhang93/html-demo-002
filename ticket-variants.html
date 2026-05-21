@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>待出行订单模块探索</title>
+  <style>
+    :root {
+      --orange: #f05a2a;
+      --orange-dark: #df4c23;
+      --page: #f6f7fa;
+      --soft: #fff2ec;
+      --line: #f2c7b1;
+      --ink: #171717;
+      --muted: #7b716d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #e8e8ec;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 20px 12px 28px;
+      background: linear-gradient(180deg, #ffe2d1 0, var(--page) 240px);
+    }
+
+    h1 {
+      margin: 0 4px 16px;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .variant {
+      margin-bottom: 14px;
+    }
+
+    .variant-name {
+      margin: 0 4px 7px;
+      color: #685f5a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 13px;
+      box-shadow: 0 12px 32px rgba(95, 42, 18, .11);
+    }
+
+    .topline,
+    .actions,
+    .route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .label {
+      border-radius: 999px;
+      padding: 4px 8px;
+      color: var(--orange-dark);
+      background: var(--soft);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    h2 {
+      margin: 12px 0 5px;
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .info {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .primary {
+      color: #fff;
+      background: var(--orange);
+    }
+
+    .secondary {
+      color: var(--orange-dark);
+      background: #fff;
+      border: 1px solid #f0b194;
+    }
+
+    .assistant {
+      background: linear-gradient(135deg, rgba(255, 241, 231, .98), rgba(255, 255, 255, .98) 48%, #fff8f4);
+      border: 1px solid rgba(239, 166, 127, .38);
+    }
+
+    .assistant::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--orange);
+    }
+
+    .route {
+      margin: 11px 0;
+    }
+
+    .route span {
+      flex: 1;
+      min-width: 0;
+      border-radius: 10px;
+      padding: 7px 8px;
+      background: rgba(255, 255, 255, .75);
+      border: 1px solid rgba(247, 204, 181, .72);
+      color: #2f2a28;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .ticket {
+      background: #fff;
+      border: 1px solid #f0d5c8;
+    }
+
+    .ticket::before,
+    .ticket::after {
+      content: "";
+      position: absolute;
+      top: 80px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--page);
+    }
+
+    .ticket::before { left: -10px; }
+    .ticket::after { right: -10px; }
+
+    .ticket .divider {
+      margin: 16px -13px 14px;
+      border-top: 1px dashed #ecc5b2;
+    }
+
+    .ticket .actions {
+      gap: 10px;
+    }
+
+    .ticket .actions .primary {
+      flex: 1;
+    }
+
+    .ticket .actions .secondary {
+      flex: 0 0 auto;
+      min-width: 104px;
+    }
+
+    .route-card {
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(57, 38, 29, .92), rgba(230, 92, 43, .82)),
+        url("assets/summer-palace.jpg") center / cover;
+    }
+
+    .route-card .label {
+      color: #fff;
+      background: rgba(255, 255, 255, .18);
+    }
+
+    .route-card .date,
+    .route-card .info {
+      color: rgba(255, 255, 255, .78);
+    }
+
+    .route-card .secondary {
+      color: #fff;
+      background: rgba(255, 255, 255, .12);
+      border-color: rgba(255, 255, 255, .4);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>待出行订单模块探索</h1>
+
+    <section class="variant">
+      <p class="variant-name">尝试 1：出行助手卡</p>
+      <article class="card assistant">
+        <div class="topline">
+          <span class="label">待出行门票</span>
+          <span class="date">明天 09:00-16:30 可入园</span>
+        </div>
+        <h2>颐和园成人票 × 2</h2>
+        <p class="info">南门入园 · 凭身份证核验 · 建议提前30分钟出发</p>
+        <div class="route">
+          <span>6.5km</span>
+          <span>24分钟</span>
+          <span>08:25出发</span>
+        </div>
+        <div class="actions">
+          <button class="secondary" type="button">查看门票</button>
+          <button class="primary" type="button">一键打车</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="variant">
+      <p class="variant-name">尝试 2：票夹卡</p>
+      <article class="card ticket">
+        <div class="topline">
+          <span class="label">待使用</span>
+          <span class="date">2张 · 明天可用</span>
+        </div>
+        <h2>颐和园成人票</h2>
+        <p class="info">南门入园 · 09:00-16:30 · 距您6.5km</p>
+        <div class="divider"></div>
+        <div class="actions">
+          <button class="primary" type="button">查看门票</button>
+          <button class="secondary" type="button">一键打车</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="variant">
+      <p class="variant-name">尝试 3：目的地出行卡</p>
+      <article class="card route-card">
+        <div class="topline">
+          <span class="label">即将出行</span>
+          <span class="date">建议08:25出发</span>
+        </div>
+        <h2>去颐和园南门</h2>
+        <p class="info">成人票 × 2 · 预计车程24分钟 · 到达后出示凭证入园</p>
+        <div class="actions" style="margin-top: 14px;">
+          <button class="secondary" type="button">查看门票</button>
+          <button class="primary" type="button">一键打车</button>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

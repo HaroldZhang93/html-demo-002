@@ -1,0 +1,2978 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>滴滴门票首页模块迭代</title>
+  <style>
+    :root {
+      --orange: #f05a2a;
+      --orange-dark: #df4c23;
+      --orange-soft: #fff2ec;
+      --ink: #171717;
+      --text: #4e4e4e;
+      --muted: #8c8c8c;
+      --line: #f0e7e2;
+      --page: #f6f7fa;
+      --card: #ffffff;
+      --cream: #fff8f3;
+      --tag-bg: #fff7f2;
+      --shadow: 0 10px 30px rgba(55, 35, 24, .06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #e8e8ec;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button,
+    [data-route],
+    [data-action],
+    [data-spot],
+    [data-ticket],
+    [data-taxi],
+    .spot-card,
+    .rec-card,
+    .banner-card {
+      cursor: pointer;
+    }
+
+    button:active,
+    [data-route]:active,
+    [data-action]:active,
+    [data-spot]:active,
+    [data-ticket]:active,
+    [data-taxi]:active,
+    .spot-card:active,
+    .rec-card:active,
+    .banner-card:active {
+      transform: scale(.985);
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--page);
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .05);
+    }
+
+    .top {
+      position: relative;
+      padding: 18px 18px 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 221, 202, .95), rgba(255, 246, 239, .78) 62%, rgba(246, 247, 250, 0)),
+        url("assets/bg-blur.jpg") center top / cover;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 34px;
+      margin-bottom: 15px;
+      color: #000;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+    }
+
+    .battery {
+      width: 34px;
+      height: 18px;
+      border: 2px solid rgba(0, 0, 0, .38);
+      border-radius: 6px;
+      position: relative;
+      background: rgba(0, 0, 0, .16);
+    }
+
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      top: 3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .9);
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: 30px 1fr 44px 32px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      position: relative;
+    }
+
+    .back::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 5px;
+      width: 14px;
+      height: 14px;
+      border-left: 4px solid #000;
+      border-bottom: 4px solid #000;
+      transform: rotate(45deg);
+      border-radius: 2px;
+    }
+
+    .search {
+      height: 44px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .9);
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      color: #b9b9bf;
+      font-size: 17px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55);
+    }
+
+    .search-row {
+      margin: 12px -6px 0;
+    }
+
+    .city {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #333;
+      margin-right: 10px;
+      white-space: nowrap;
+    }
+
+    .caret {
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid currentColor;
+      opacity: .72;
+    }
+
+    .order {
+      border: 0;
+      background: transparent;
+      display: grid;
+      justify-items: center;
+      gap: 1px;
+      color: #111;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .order-icon {
+      width: 22px;
+      height: 24px;
+      border: 2px solid #111;
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .order-icon::before,
+    .order-icon::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      width: 10px;
+      height: 2px;
+      background: #111;
+      border-radius: 1px;
+    }
+
+    .order-icon::before {
+      top: 7px;
+    }
+
+    .order-icon::after {
+      top: 13px;
+    }
+
+    .more {
+      width: 32px;
+      border: 0;
+      background: transparent;
+      color: #222;
+      font-size: 25px;
+      line-height: 1;
+      padding-bottom: 7px;
+    }
+
+    .more-dropdown {
+      position: fixed;
+      z-index: 35;
+      width: 156px;
+      border-radius: 10px;
+      background: rgba(33, 33, 33, .94);
+      color: #fff;
+      padding: 6px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .18);
+      transform: translateX(-100%);
+    }
+
+    .more-dropdown::before {
+      content: "";
+      position: absolute;
+      right: 14px;
+      top: -7px;
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 7px solid rgba(33, 33, 33, .94);
+    }
+
+    .more-dropdown[hidden] {
+      display: none;
+    }
+
+    .compact-menu-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #fff;
+      padding: 10px 8px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .compact-menu-option + .compact-menu-option {
+      border-top: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .compact-menu-option:active {
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .business-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.1;
+      font-weight: 900;
+    }
+
+    .trip-ticket {
+      margin: 13px -6px 2px;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .ticket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ticket-label {
+      color: var(--orange-dark);
+      background: var(--orange-soft);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .ticket-count {
+      margin-left: 5px;
+      color: var(--orange-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .ticket-rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 84%;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 0 10px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .ticket-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ticket-card {
+      position: relative;
+      overflow: hidden;
+      scroll-snap-align: start;
+      border-radius: 17px;
+      background: #fff;
+      border: 1px solid #f0d5c8;
+      padding: 13px 12px 0;
+      box-shadow: 0 10px 24px rgba(95, 42, 18, .1);
+    }
+
+    .ticket-card::before,
+    .ticket-card::after {
+      content: "";
+      position: absolute;
+      top: 72px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff8f4;
+    }
+
+    .ticket-card::before {
+      left: -9px;
+      box-shadow: inset -1px 0 0 rgba(240, 213, 200, .9);
+    }
+
+    .ticket-card::after {
+      right: -9px;
+      box-shadow: inset 1px 0 0 rgba(240, 213, 200, .9);
+    }
+
+    .ticket-date {
+      color: #806f67;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .ticket-main {
+      display: grid;
+      gap: 0;
+    }
+
+    .ticket-main > div {
+      min-width: 0;
+    }
+
+    .ticket-name {
+      font-size: 17px;
+      line-height: 1.2;
+      font-weight: 850;
+    }
+
+    .ticket-info {
+      margin-top: 7px;
+      color: #7d7d7d;
+      font-size: 13px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ticket-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin: 14px -12px 0;
+      padding: 12px;
+      border-top: 1px dashed #ecc5b2;
+    }
+
+    .ticket-action {
+      border: 1px solid #f0b194;
+      border-radius: 999px;
+      min-width: 104px;
+      padding: 9px 12px;
+      color: var(--orange-dark);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .ticket-secondary {
+      border: 1px solid #f0b194;
+      border-radius: 999px;
+      width: 100%;
+      padding: 10px 12px;
+      color: #fff;
+      background: var(--orange);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .panel {
+      margin-top: -1px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(180deg, #fff 0, #f8f9fc 235px, var(--page) 100%);
+      padding: 18px 12px 24px;
+    }
+
+    .section {
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5px 11px;
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .section-title {
+      font-size: 24px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: 0;
+      position: relative;
+    }
+
+    .section-title.big::after {
+      content: "";
+      display: block;
+      width: 28px;
+      height: 5px;
+      margin-top: 10px;
+      border-radius: 10px;
+      background: var(--orange);
+    }
+
+    .section-sub {
+      margin-top: 5px;
+      color: #8a8a8f;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .more-link {
+      flex: 0 0 auto;
+      border: 0;
+      background: transparent;
+      color: #8d8d8d;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .module {
+      background: #fff;
+      border-radius: 16px;
+      padding: 13px 12px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .recommend-grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 10px;
+      padding: 0 1px;
+    }
+
+    .rec-card {
+      min-width: 0;
+      border-radius: 13px;
+      background: var(--cream);
+      overflow: hidden;
+      border: 1px solid #ffeadf;
+      box-shadow: 0 8px 22px rgba(55, 35, 24, .06);
+    }
+
+    .rec-card.featured {
+      display: grid;
+      grid-template-rows: 132px auto;
+    }
+
+    .rec-media,
+    .near-media,
+    .spot-thumb,
+    .rank-media {
+      background: #eee center / cover;
+    }
+
+    .rec-media {
+      position: relative;
+      min-height: 96px;
+    }
+
+    .rec-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .18));
+    }
+
+    .rec-info {
+      padding: 10px;
+    }
+
+    .rec-name {
+      color: #111;
+      font-size: 17px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .rec-meta {
+      margin-top: 6px;
+      color: #7c6e68;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .price {
+      color: var(--orange-dark);
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: 20px;
+    }
+
+    .price small {
+      color: #777;
+      font-size: 12px;
+      font-weight: 500;
+      margin-left: 1px;
+    }
+
+    .reason {
+      color: var(--orange-dark);
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 7px;
+      font-size: 11px;
+      white-space: nowrap;
+      border: 1px solid #ffd9ca;
+    }
+
+    .rec-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-rec {
+      display: grid;
+      grid-template-columns: 66px 1fr;
+      gap: 8px;
+      min-height: 86px;
+    }
+
+    .mini-rec .rec-media {
+      min-height: 86px;
+      border-radius: 11px;
+    }
+
+    .mini-rec .rec-info {
+      padding: 9px 8px 8px 0;
+      min-width: 0;
+    }
+
+    .mini-rec .rec-name {
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-rec .rec-meta {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .mini-rec .price {
+      font-size: 16px;
+    }
+
+    .mini-rec .price-row {
+      display: block;
+      margin-top: 6px;
+    }
+
+    .mini-rec .reason {
+      display: inline-flex;
+      max-width: 100%;
+      padding: 3px 6px;
+      font-size: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-rec .price {
+      display: block;
+      margin-top: 3px;
+    }
+
+    .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 156px;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 0 2px 2px;
+      scrollbar-width: none;
+    }
+
+    .rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .near-card {
+      border: 1px solid #f2ebe8;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .near-media {
+      height: 94px;
+      position: relative;
+    }
+
+    .near-badge {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      border-radius: 999px;
+      padding: 4px 7px;
+      background: rgba(0, 0, 0, .54);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .near-body {
+      padding: 9px;
+    }
+
+    .near-name {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .near-meta {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: #8b8b8b;
+      font-size: 12px;
+    }
+
+    .heat {
+      color: var(--orange-dark);
+      font-weight: 700;
+    }
+
+    .banner-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 118px;
+      border-radius: 16px;
+      padding: 16px;
+      color: #fff;
+      background:
+        linear-gradient(90deg, rgba(35, 20, 13, .82), rgba(147, 65, 29, .62), rgba(240, 90, 42, .18)),
+        url("assets/summer-palace.jpg") left center / 52% auto no-repeat,
+        url("assets/nanluoguxiang.jpg") right center / 55% auto no-repeat;
+      box-shadow: var(--shadow);
+    }
+
+    .banner-card::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      top: -30px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .14);
+    }
+
+    .banner-kicker {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      width: max-content;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, .2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .banner-title {
+      position: relative;
+      z-index: 1;
+      margin-top: 11px;
+      font-size: 23px;
+      line-height: 1.08;
+      font-weight: 900;
+    }
+
+    .banner-copy {
+      position: relative;
+      z-index: 1;
+      margin-top: 6px;
+      color: rgba(255, 255, 255, .86);
+      font-size: 13px;
+    }
+
+    .banner-cta {
+      position: absolute;
+      right: 15px;
+      bottom: 14px;
+      z-index: 1;
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #fff;
+      color: var(--orange-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 1px 1px 11px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      border: 0;
+      background: #f5f5f6;
+      color: #646464;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      font-weight: 700;
+    }
+
+    .rank-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: 28px 74px 1fr;
+      align-items: center;
+      gap: 9px;
+      padding: 8px;
+      border-radius: 13px;
+      background: #fff;
+      border: 1px solid #f2ebe8;
+    }
+
+    .rank-no {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #f3f3f3;
+      color: #777;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .rank-item:first-child .rank-no {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .rank-item:nth-child(2) .rank-no {
+      background: #ff8b56;
+      color: #fff;
+    }
+
+    .rank-item:nth-child(3) .rank-no {
+      background: #ffbd8d;
+      color: #fff;
+    }
+
+    .rank-media {
+      width: 74px;
+      height: 74px;
+      border-radius: 10px;
+    }
+
+    .rank-copy {
+      min-width: 0;
+    }
+
+    .rank-name {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-desc {
+      margin-top: 5px;
+      color: #777;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-foot {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #8a8a8a;
+    }
+
+    .rank-foot .price {
+      font-size: 16px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      padding: 0 2px 4px;
+    }
+
+    .filter-wrap {
+      position: relative;
+      z-index: 3;
+    }
+
+    .filter {
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: #4b4b4b;
+      border-radius: 0;
+      padding: 5px 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 15px;
+    }
+
+    .filter-dropdown {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 116px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(35, 20, 12, .16);
+      border: 1px solid #f2e4dc;
+      padding: 6px;
+      z-index: 8;
+    }
+
+    .filter-dropdown[hidden] {
+      display: none;
+    }
+
+    .filter-dropdown::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-left: 1px solid #f2e4dc;
+      border-top: 1px solid #f2e4dc;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .filter-drop-option {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      padding: 9px 8px;
+      color: #4b4b4b;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .filter-drop-option.active {
+      color: var(--orange-dark);
+      background: var(--orange-soft);
+    }
+
+    .category-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 36px;
+      align-items: center;
+      gap: 4px;
+      padding: 0 2px 0;
+    }
+
+    .category-row.expanded {
+      align-items: start;
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 0 1px;
+      scrollbar-width: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-row.expanded .category-tabs {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+
+    .category-tab {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #4f4f4f;
+      padding: 5px 2px 7px;
+      font-size: 16px;
+      font-weight: 800;
+      position: relative;
+    }
+
+    .category-tab.active {
+      color: var(--orange-dark);
+    }
+
+    .category-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      bottom: 1px;
+      height: 3px;
+      border-radius: 4px;
+      background: var(--orange);
+    }
+
+    .category-expand {
+      width: 34px;
+      height: 31px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #656565;
+      display: grid;
+      place-items: center;
+      align-self: start;
+    }
+
+    .expand-mark {
+      display: block;
+      color: #4f4f4f;
+      font-size: 31px;
+      line-height: 1;
+      font-weight: 900;
+      transform: translateY(-2px);
+    }
+
+    .category-expand.open .expand-mark {
+      transform: translateY(-2px) rotate(180deg);
+    }
+
+    .quick-tags {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 2px 8px;
+      scrollbar-width: none;
+    }
+
+    .quick-tags::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-tag {
+      flex: 0 0 auto;
+      border: 1px solid #f0b194;
+      border-radius: 999px;
+      background: #fff;
+      color: #d06338;
+      padding: 4px 10px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .quick-tag.active {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      font-weight: 800;
+    }
+
+    .spot-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .spot-card {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 10px;
+      padding: 10px;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .spot-thumb {
+      width: 130px;
+      aspect-ratio: 1 / 1;
+      border-radius: 11px;
+    }
+
+    .spot-body {
+      min-width: 0;
+      padding-top: 1px;
+      display: grid;
+      align-content: start;
+    }
+
+    .spot-title {
+      font-size: 20px;
+      line-height: 1.18;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rating-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #696969;
+      font-size: 15px;
+      min-width: 0;
+    }
+
+    .rating {
+      background: var(--orange);
+      color: #fff;
+      border-radius: 4px;
+      padding: 1px 4px 2px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .muted-line {
+      margin-top: 7px;
+      color: #8d8d8d;
+      font-size: 14px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag {
+      border: 1px solid #f1b293;
+      border-radius: 4px;
+      background: var(--tag-bg);
+      color: #d06338;
+      font-size: 12px;
+      line-height: 1.2;
+      padding: 3px 4px;
+      max-width: 84px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spot-bottom {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .spot-desc {
+      min-width: 0;
+      color: #856f64;
+      background: #fff8f4;
+      font-size: 13px;
+      line-height: 1.35;
+      padding: 2px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .old-price {
+      color: #9b9b9b;
+      font-size: 13px;
+      text-decoration: line-through;
+      margin-right: 4px;
+      font-weight: 400;
+    }
+
+    .coupon {
+      display: block;
+      width: max-content;
+      margin-left: auto;
+      margin-top: 1px;
+      padding: 1px 3px;
+      border-radius: 3px;
+      color: #d65c36;
+      background: #fff5ef;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .image-palace { background-image: url("assets/summer-palace.jpg"); }
+    .image-wang { background-image: url("assets/wangfujing.jpg"); }
+    .image-chaoyang { background-image: url("assets/chaoyang-park.jpg"); }
+    .image-nanluo { background-image: url("assets/nanluoguxiang.jpg"); }
+    .image-forbidden { background-image: url("assets/forbidden-city.jpg"); }
+    .image-wall { background-image: url("assets/great-wall.jpg"); }
+    .image-temple { background-image: url("assets/temple-of-heaven.jpg"); }
+
+    .route-view {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      background: var(--page);
+      overflow-y: auto;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .05);
+    }
+
+    .route-view[hidden],
+    .sheet-mask[hidden],
+    .toast[hidden] {
+      display: none;
+    }
+
+    .route-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 12px;
+      background: rgba(255, 244, 237, .96);
+      backdrop-filter: blur(12px);
+    }
+
+    .route-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .route-body {
+      padding: 12px 12px 28px;
+    }
+
+    .detail-hero {
+      height: 220px;
+      border-radius: 18px;
+      background-color: #ddd;
+      background-position: center;
+      background-size: cover;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.38));
+    }
+
+    .detail-hero h2 {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 1;
+      color: #fff;
+      font-size: 27px;
+      line-height: 1.12;
+      font-weight: 900;
+    }
+
+    .detail-card,
+    .route-card-panel {
+      margin-top: 12px;
+      border-radius: 16px;
+      background: #fff;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1eeee;
+      color: #6c6c6c;
+      font-size: 14px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: 0;
+    }
+
+    .detail-row strong {
+      color: #1b1b1b;
+      font-size: 16px;
+    }
+
+    .route-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .primary-btn,
+    .ghost-btn {
+      border-radius: 999px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .primary-btn {
+      border: 1px solid var(--orange);
+      color: #fff;
+      background: var(--orange);
+    }
+
+    .ghost-btn {
+      border: 1px solid #f0b194;
+      color: var(--orange-dark);
+      background: #fff;
+    }
+
+    .list-cell {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .list-media {
+      width: 82px;
+      height: 82px;
+      border-radius: 11px;
+      background-color: #ddd;
+      background-position: center;
+      background-size: cover;
+    }
+
+    .list-title {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .list-copy {
+      margin-top: 5px;
+      color: #777;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .sheet-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      background: rgba(0, 0, 0, .26);
+      display: grid;
+      align-items: end;
+    }
+
+    .sheet {
+      border-radius: 20px 20px 0 0;
+      background: #fff;
+      padding: 16px 14px 20px;
+      box-shadow: 0 -18px 42px rgba(0, 0, 0, .15);
+    }
+
+    .sheet-title {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .sheet-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .sheet-option {
+      border: 0;
+      border-radius: 12px;
+      background: #f7f7f8;
+      padding: 13px;
+      color: #333;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .sheet-option.active {
+      color: var(--orange-dark);
+      background: var(--orange-soft);
+    }
+
+    .sheet-mask.menu-mask {
+      background: rgba(255, 255, 255, .52);
+      align-items: start;
+      padding-top: 222px;
+    }
+
+    .sheet-mask.menu-mask .sheet {
+      width: 276px;
+      margin-left: auto;
+      margin-right: 14px;
+      border-radius: 14px;
+      background: rgba(25, 25, 25, .93);
+      color: #fff;
+      padding: 0 26px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .22);
+    }
+
+    .sheet-mask.menu-mask .sheet::before {
+      content: "";
+      position: absolute;
+      right: 28px;
+      top: -10px;
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 10px solid rgba(25, 25, 25, .93);
+    }
+
+    .menu-option {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      background: transparent;
+      color: #fff;
+      padding: 23px 0;
+      text-align: left;
+      font-size: 28px;
+    }
+
+    .menu-option:last-child {
+      border-bottom: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 32px;
+      z-index: 40;
+      transform: translateX(-50%);
+      max-width: min(360px, calc(100vw - 40px));
+      border-radius: 999px;
+      background: rgba(0, 0, 0, .78);
+      color: #fff;
+      padding: 10px 15px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .didi-detail {
+      background: #fff;
+      min-height: 100vh;
+    }
+
+    .didi-detail .route-body,
+    .didi-orders .route-body,
+    .order-detail .route-body {
+      padding: 0;
+    }
+
+    .didi-detail .route-head {
+      background: linear-gradient(180deg, #cdefff, #fff 82%);
+      grid-template-columns: 32px 1fr 118px;
+      padding-top: 50px;
+    }
+
+    .detail-icons {
+      display: flex;
+      justify-content: end;
+      align-items: center;
+      gap: 17px;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .photo-rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 156px;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 14px 16px 0;
+      scrollbar-width: none;
+    }
+
+    .photo-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .photo-tile {
+      height: 118px;
+      border-radius: 10px;
+      background-position: center;
+      background-size: cover;
+    }
+
+    .didi-spot-head {
+      padding: 22px 16px 18px;
+      position: relative;
+    }
+
+    .didi-title {
+      font-size: 28px;
+      line-height: 1.05;
+      font-weight: 900;
+    }
+
+    .didi-visits {
+      display: inline-block;
+      margin-top: 9px;
+      color: #9ca0a8;
+      background: #f4f5f8;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 17px;
+    }
+
+    .didi-rating {
+      position: absolute;
+      right: 16px;
+      top: 24px;
+      width: 94px;
+      height: 58px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ff8b00, #ff4b18);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .didi-rating strong {
+      font-size: 27px;
+      margin-right: 3px;
+    }
+
+    .didi-meta {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #ececec;
+      display: grid;
+      gap: 12px;
+      font-size: 18px;
+    }
+
+    .open-row,
+    .address-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .open {
+      color: #25c77b;
+      font-weight: 900;
+    }
+
+    .muted-big {
+      color: #a0a0a6;
+      margin-top: 5px;
+    }
+
+    .taxi-mini {
+      display: grid;
+      justify-items: center;
+      color: #2b2d45;
+      font-size: 14px;
+      gap: 4px;
+    }
+
+    .ticket-products {
+      background: #f5f6f8;
+      padding: 18px 12px 50px;
+    }
+
+    .product-card {
+      border-radius: 18px;
+      background: #fff;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .product-title {
+      font-size: 21px;
+      line-height: 1.22;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .ticket-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 0;
+    }
+
+    .ticket-type {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .green-tags {
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .green-tag {
+      color: #28bd78;
+      border: 1px solid #68d5a4;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 13px;
+    }
+
+    .didi-price {
+      text-align: right;
+      color: var(--orange);
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .didi-old {
+      color: #aaa;
+      font-size: 13px;
+      text-decoration: line-through;
+      margin-right: 4px;
+    }
+
+    .didi-coupon {
+      display: block;
+      color: var(--orange);
+      border: 1px solid #ffc5b6;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 4px;
+      padding: 1px 4px;
+    }
+
+    .book-btn {
+      border: 0;
+      border-radius: 999px;
+      min-width: 76px;
+      padding: 10px 14px;
+      background: #25263d;
+      color: #fff6cc;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .didi-orders {
+      background: #f5f6fb;
+      min-height: 100vh;
+    }
+
+    .didi-orders .route-head,
+    .order-detail .route-head {
+      background: #fff;
+      padding-top: 50px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.08);
+    }
+
+    .order-card-real {
+      margin: 26px 24px;
+      border-radius: 16px;
+      background: #fff;
+      padding: 22px 18px;
+    }
+
+    .order-top-real {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 14px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .order-status {
+      color: #555;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .order-line {
+      margin-top: 16px;
+      color: #555;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .order-price {
+      text-align: right;
+      color: #111;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .order-buttons {
+      margin-top: 28px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 18px;
+    }
+
+    .outline-real {
+      border: 1px solid #e2d4ce;
+      border-radius: 999px;
+      background: #fff;
+      color: #333;
+      padding: 9px 18px;
+      font-size: 16px;
+    }
+
+    .outline-orange {
+      color: #d67154;
+      border-color: #e2b49f;
+    }
+
+    .order-detail {
+      min-height: 100vh;
+      background: linear-gradient(110deg, #fff6f0, #f5fff9 72%);
+    }
+
+    .success-head {
+      padding: 34px 24px 18px;
+    }
+
+    .success-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .success-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--orange);
+      font-weight: 900;
+    }
+
+    .success-sub {
+      margin-top: 14px;
+      color: #6d6060;
+      font-size: 18px;
+    }
+
+    .voucher-card {
+      margin: 0 24px 24px;
+      border-radius: 18px;
+      background: #fff;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .voucher-info {
+      padding: 28px 26px 24px;
+    }
+
+    .voucher-title {
+      font-size: 24px;
+      line-height: 1.22;
+      font-weight: 900;
+      margin-bottom: 24px;
+    }
+
+    .voucher-row {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 10px;
+      margin-top: 18px;
+      font-size: 18px;
+    }
+
+    .voucher-row span:first-child {
+      color: #aaa;
+    }
+
+    .voucher-row .orange {
+      color: #ce7258;
+    }
+
+    .qr-area {
+      border-top: 1px dashed #ddd;
+      padding: 34px 26px 28px;
+      text-align: center;
+    }
+
+    .qr-code {
+      width: 190px;
+      height: 190px;
+      margin: 0 auto;
+      background:
+        linear-gradient(90deg, #000 12px, transparent 12px) 0 0 / 38px 38px,
+        linear-gradient(#000 12px, transparent 12px) 0 0 / 38px 38px,
+        #fff;
+      border: 14px solid #fff;
+      box-shadow: inset 0 0 0 18px #000;
+    }
+
+    .assist-code {
+      margin: 20px auto 0;
+      border-radius: 10px;
+      background: #f7f8fa;
+      color: #111;
+      width: fit-content;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .notice-card {
+      margin: 0 24px 120px;
+      border-radius: 18px;
+      background: #fff;
+      padding: 22px 20px;
+    }
+
+    .notice-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 28px;
+    }
+
+    .notice-row {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .notice-row span:first-child {
+      color: #aaa;
+    }
+
+    .fixed-actions {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 25;
+      width: min(100%, 430px);
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 12px;
+      background: #fff;
+      padding: 15px 24px 18px;
+      box-shadow: 0 -6px 24px rgba(0,0,0,.08);
+    }
+
+    .fixed-actions button {
+      border-radius: 999px;
+      padding: 15px 8px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .taxi-page {
+      min-height: 100vh;
+      background: #fff;
+    }
+
+    .taxi-map {
+      height: 360px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, transparent 48%, rgba(78,112,156,.45) 49%, rgba(78,112,156,.45) 51%, transparent 52%),
+        linear-gradient(0deg, transparent 48%, rgba(78,112,156,.34) 49%, rgba(78,112,156,.34) 51%, transparent 52%),
+        #dfeaf4;
+      background-size: 160px 160px;
+    }
+
+    .taxi-map::before {
+      content: "";
+      position: absolute;
+      left: 210px;
+      top: 112px;
+      width: 110px;
+      height: 200px;
+      border: 16px solid #29b972;
+      border-left: 0;
+      border-bottom: 0;
+      border-radius: 0 80px 0 0;
+      transform: rotate(-8deg);
+    }
+
+    .map-back {
+      position: absolute;
+      left: 26px;
+      top: 92px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      border: 0;
+      box-shadow: 0 8px 22px rgba(0,0,0,.12);
+    }
+
+    .map-label {
+      position: absolute;
+      border-radius: 10px;
+      background: #fff;
+      padding: 9px 12px;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0,0,0,.1);
+    }
+
+    .map-label small {
+      display: block;
+      color: var(--orange);
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .taxi-panel {
+      margin-top: -20px;
+      border-radius: 22px 22px 0 0;
+      background: #fff;
+      position: relative;
+      padding: 24px 0 130px;
+    }
+
+    .taxi-slogan {
+      padding: 0 28px 22px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .taxi-slogan span {
+      color: #19bf73;
+    }
+
+    .taxi-content {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+    }
+
+    .taxi-tabs {
+      color: #777;
+      font-size: 18px;
+      display: grid;
+      gap: 22px;
+      justify-items: center;
+      padding-top: 12px;
+      border-right: 1px solid #f1f1f3;
+    }
+
+    .taxi-tabs .active {
+      color: #111;
+      font-weight: 900;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.08);
+    }
+
+    .car-row {
+      display: grid;
+      grid-template-columns: 58px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+    }
+
+    .car-icon {
+      font-size: 32px;
+    }
+
+    .car-name {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .car-sub {
+      color: #999;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .car-price {
+      text-align: right;
+      font-size: 14px;
+      color: #888;
+    }
+
+    .car-price strong {
+      color: #111;
+      font-size: 24px;
+    }
+
+    .taxi-bottom {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(100%, 430px);
+      background: #fff;
+      padding: 14px 24px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 -4px 18px rgba(0,0,0,.08);
+    }
+
+    .taxi-est {
+      border-radius: 999px;
+      background: #25283d;
+      color: #fff;
+      padding: 19px 22px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .taxi-now {
+      border: 0;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #fff;
+      padding: 20px 16px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 374px) {
+      .panel {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .recommend-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .spot-card {
+        grid-template-columns: 112px 1fr;
+      }
+
+      .spot-thumb {
+        width: 112px;
+      }
+
+      .spot-title {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" aria-label="滴滴门票首页模块迭代原型">
+    <header class="top">
+      <div class="status">
+        <span>18:01</span>
+        <div class="status-icons" aria-hidden="true">
+          <span>▮▮▮▮</span>
+          <span>⌁</span>
+          <span class="battery"></span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="页面导航">
+        <button class="back" aria-label="返回" data-action="back"></button>
+        <h1 class="business-title">景点门票</h1>
+        <button class="order" aria-label="订单" data-route="orders">
+          <span class="order-icon"></span>
+          <span>订单</span>
+        </button>
+        <button class="more" aria-label="更多" data-action="more">···</button>
+      </nav>
+      <div class="search-row">
+        <div class="search" role="search" data-route="search">
+          <span class="city" data-action="city">北京市 <i class="caret"></i></span>
+          <span>搜景点</span>
+        </div>
+      </div>
+      <section class="trip-ticket" aria-label="待出行门票">
+        <div class="ticket-rail" aria-label="待出行门票列表">
+          <article class="ticket-card" data-ticket="palace">
+            <div class="ticket-main">
+              <div>
+                <h2 class="ticket-name">颐和园成人票 × 2</h2>
+                <p class="ticket-info">明天 09:00-16:30 · 南门入园 · 距您6.5km</p>
+              </div>
+              <div class="ticket-actions">
+                <button class="ticket-secondary" type="button" data-ticket="palace">查看门票</button>
+                <button class="ticket-action" type="button" data-taxi="palace">一键打车</button>
+              </div>
+            </div>
+          </article>
+          <article class="ticket-card" data-ticket="forbidden">
+            <div class="ticket-main">
+              <div>
+                <h2 class="ticket-name">故宫博物院门票 × 1</h2>
+                <p class="ticket-info">周六 08:30-15:30 · 午门入园 · 距您12.4km</p>
+              </div>
+              <div class="ticket-actions">
+                <button class="ticket-secondary" type="button" data-ticket="forbidden">查看门票</button>
+                <button class="ticket-action" type="button" data-taxi="forbidden">一键打车</button>
+              </div>
+            </div>
+          </article>
+          <article class="ticket-card" data-ticket="temple">
+            <div class="ticket-main">
+              <div>
+                <h2 class="ticket-name">天坛公园联票 × 2</h2>
+                <p class="ticket-info">周日 09:00-17:00 · 东门入园 · 距您14.8km</p>
+              </div>
+              <div class="ticket-actions">
+                <button class="ticket-secondary" type="button" data-ticket="temple">查看门票</button>
+                <button class="ticket-action" type="button" data-taxi="temple">一键打车</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </header>
+
+    <section class="panel">
+      <section class="section" aria-labelledby="guess-title">
+        <div class="section-head">
+          <div class="title-wrap">
+            <h1 class="section-title big" id="guess-title">猜你喜欢</h1>
+          </div>
+          <button class="more-link" data-action="refresh-recommend">换一换 ›</button>
+        </div>
+        <div class="recommend-grid">
+          <article class="rec-card featured" data-spot="palace">
+            <div class="rec-media image-palace"></div>
+            <div class="rec-info">
+              <h2 class="rec-name">颐和园下午票</h2>
+              <p class="rec-meta">基于搜索“皇家园林” · 今天晴朗适合逛园</p>
+              <div class="price-row">
+                <span class="reason">定位顺路6.5km</span>
+                <span class="price">¥58<small>起</small></span>
+              </div>
+            </div>
+          </article>
+          <div class="rec-stack">
+            <article class="rec-card mini-rec" data-spot="wang">
+              <div class="rec-media image-wang"></div>
+              <div class="rec-info">
+                <h2 class="rec-name">王府井夜游</h2>
+                <p class="rec-meta">最近浏览夜游景点，适合今晚出发</p>
+                <div class="price-row">
+                  <span class="reason">今晚可去</span>
+                  <span class="price">¥58<small>起</small></span>
+                </div>
+              </div>
+            </article>
+            <article class="rec-card mini-rec" data-spot="chaoyang">
+              <div class="rec-media image-chaoyang"></div>
+              <div class="rec-info">
+                <h2 class="rec-name">朝阳公园亲子</h2>
+                <p class="rec-meta">周末亲子偏好，踏青野餐半日游</p>
+                <div class="price-row">
+                  <span class="reason">周末推荐</span>
+                  <span class="price">¥88<small>起</small></span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-label="banner资源位">
+        <div class="banner-card" data-route="rank">
+          <span class="banner-kicker">城市必去榜</span>
+          <h2 class="banner-title">北京必打卡<br>Top 景点指南</h2>
+          <p class="banner-copy">榜单热卖门票 · 今日可订 · 打车直达</p>
+          <span class="banner-cta">查看榜单 ›</span>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="hot-title">
+        <div class="section-head">
+          <div class="title-wrap">
+            <h2 class="section-title big" id="hot-title">城市景点</h2>
+          </div>
+        </div>
+        <div class="category-row">
+          <div class="category-tabs" role="tablist" aria-label="景点子类目">
+            <button class="category-tab active" type="button" data-category="all">全部</button>
+            <button class="category-tab" type="button" data-category="garden">园林花园</button>
+            <button class="category-tab" type="button" data-category="history">人文古建</button>
+            <button class="category-tab" type="button" data-category="night">夜游观景</button>
+            <button class="category-tab" type="button" data-category="walk">城市漫步</button>
+            <button class="category-tab" type="button" data-category="family">亲子玩乐</button>
+            <button class="category-tab" type="button" data-category="museum">博物展馆</button>
+            <button class="category-tab" type="button" data-category="landmark">地标打卡</button>
+            <button class="category-tab" type="button" data-category="nature">自然风光</button>
+            <button class="category-tab" type="button" data-category="street">胡同街区</button>
+            <button class="category-tab" type="button" data-category="culture">文化体验</button>
+            <button class="category-tab" type="button" data-category="theme">主题游乐</button>
+          </div>
+          <button class="category-expand" type="button" aria-label="展开全部分类"><span class="expand-mark">⌄</span></button>
+        </div>
+        <div class="filter-wrap">
+          <div class="filters" aria-label="筛选条件">
+            <button class="filter" type="button" data-filter="distance">位置距离 <i class="caret"></i></button>
+            <button class="filter" type="button" data-filter="category">全部分类 <i class="caret"></i></button>
+            <button class="filter" type="button" data-filter="sort">综合排序 <i class="caret"></i></button>
+          </div>
+          <div class="filter-dropdown" id="filter-dropdown" hidden></div>
+        </div>
+        <div class="quick-tags" aria-label="快捷筛选标签">
+          <button class="quick-tag active" type="button" data-action="quick-filter">营业中</button>
+          <button class="quick-tag" type="button" data-action="quick-filter">今日可订</button>
+          <button class="quick-tag" type="button" data-action="quick-filter">必玩</button>
+          <button class="quick-tag" type="button" data-action="quick-filter">5A</button>
+          <button class="quick-tag" type="button" data-action="quick-filter">4A</button>
+        </div>
+        <div class="spot-list">
+          <article class="spot-card" data-categories="history walk museum landmark culture" data-spot="forbidden">
+            <div class="spot-thumb image-forbidden"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">故宫博物院</h3>
+              <p class="rating-row"><span class="rating">4.9</span><span>3.8万人打车去过</span></p>
+              <p class="muted-line">距您直线12.4km 北京市东城区景山前街</p>
+              <div class="tags">
+                <span class="tag">必玩</span>
+                <span class="tag">人文古建</span>
+                <span class="tag">世界遗产</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">沿中轴线走进明清皇家宫城</p>
+                <p><span class="old-price">¥80</span><span class="price">¥60<small>起</small></span><span class="coupon">今日可订</span></p>
+              </div>
+            </div>
+          </article>
+          <article class="spot-card" data-categories="history walk nature landmark culture" data-spot="wall">
+            <div class="spot-thumb image-wall"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">八达岭长城</h3>
+              <p class="rating-row"><span class="rating">4.8</span><span>2.6万人打车去过</span></p>
+              <p class="muted-line">距您直线68.5km 北京市延庆区八达岭镇</p>
+              <div class="tags">
+                <span class="tag">5A景区</span>
+                <span class="tag">世界遗产</span>
+                <span class="tag">必玩</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">登高望远，体验经典长城路线</p>
+                <p><span class="old-price">¥60</span><span class="price">¥40<small>起</small></span><span class="coupon">优惠20元</span></p>
+              </div>
+            </div>
+          </article>
+          <article class="spot-card" data-categories="garden history family landmark culture" data-spot="temple">
+            <div class="spot-thumb image-temple"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">天坛公园</h3>
+              <p class="rating-row"><span class="rating">4.8</span><span>1.9万人打车去过</span></p>
+              <p class="muted-line">距您直线14.8km 北京市东城区天坛东路</p>
+              <div class="tags">
+                <span class="tag">5A景区</span>
+                <span class="tag">人文古建</span>
+                <span class="tag">园林花园</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">祈年殿与古柏林构成经典游线</p>
+                <p><span class="price">¥34<small>起</small></span></p>
+              </div>
+            </div>
+          </article>
+          <article class="spot-card" data-categories="garden history family museum nature" data-spot="palace">
+            <div class="spot-thumb image-palace"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">颐和园</h3>
+              <p class="rating-row"><span class="rating">4.7</span><span>392人打车去过</span></p>
+              <p class="muted-line">距您直线6.5km 北京市海淀区新建宫门路</p>
+              <div class="tags">
+                <span class="tag">园林花园</span>
+                <span class="tag">历史建筑</span>
+                <span class="tag">遛娃宝藏地</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">走入清朝皇帝的皇家园林</p>
+                <p><span class="old-price">¥98</span><span class="price">¥58<small>起</small></span><span class="coupon">优惠40元</span></p>
+              </div>
+            </div>
+          </article>
+          <article class="spot-card" data-categories="walk night landmark street culture" data-spot="wang">
+            <div class="spot-thumb image-wang"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">王府井</h3>
+              <p class="rating-row"><span class="rating">4.7</span><span>1.2万人打车去过</span></p>
+              <p class="muted-line">距您直线19.2km 北京市东城区东长安街</p>
+              <div class="tags">
+                <span class="tag">城市漫步</span>
+                <span class="tag">夜游观景</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">北京知名的老牌购物商圈</p>
+                <p><span class="old-price">¥70</span><span class="price">¥58<small>起</small></span><span class="coupon">优惠12元</span></p>
+              </div>
+            </div>
+          </article>
+          <article class="spot-card" data-categories="walk history night street culture" data-spot="nanluo">
+            <div class="spot-thumb image-nanluo"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">南锣鼓巷</h3>
+              <p class="rating-row"><span class="rating">4.6</span><span>1.3万人打车去过</span></p>
+              <p class="muted-line">距您直线16.2km 北京市东城区前圆恩寺胡同</p>
+              <div class="tags">
+                <span class="tag">城市漫步</span>
+                <span class="tag">夜游观景</span>
+                <span class="tag">人文古建</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">老北京胡同与小吃的经典路线</p>
+                <p><span class="price">¥89<small>起</small></span></p>
+              </div>
+            </div>
+          </article>
+          <article class="spot-card" data-categories="family garden night nature theme" data-spot="chaoyang">
+            <div class="spot-thumb image-chaoyang"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">朝阳公园</h3>
+              <p class="rating-row"><span class="rating">4.7</span><span>156人打车去过</span></p>
+              <p class="muted-line">距您直线20.7km 北京市朝阳区朝阳公园南路</p>
+              <div class="tags">
+                <span class="tag">亲子玩乐</span>
+                <span class="tag">园林花园</span>
+                <span class="tag">夜游观景</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">踏青野餐亲子游玩的好去处</p>
+                <p><span class="price">¥88<small>起</small></span></p>
+              </div>
+            </div>
+          </article>
+          <article class="spot-card" data-categories="family garden museum nature theme" data-spot="zoo">
+            <div class="spot-thumb image-chaoyang"></div>
+            <div class="spot-body">
+              <h3 class="spot-title">北京动物园</h3>
+              <p class="rating-row"><span class="rating">4.6</span><span>9280人打车去过</span></p>
+              <p class="muted-line">距您直线11.6km 北京市西城区西直门外大街</p>
+              <div class="tags">
+                <span class="tag">亲子玩乐</span>
+                <span class="tag">4A景区</span>
+                <span class="tag">园林花园</span>
+              </div>
+              <div class="spot-bottom">
+                <p class="spot-desc">适合亲子半日游的经典场馆</p>
+                <p><span class="price">¥15<small>起</small></span></p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+    <section class="route-view" id="route-view" hidden aria-live="polite"></section>
+    <div class="sheet-mask" id="sheet-mask" hidden>
+      <div class="sheet" role="dialog" aria-modal="true"></div>
+    </div>
+    <div class="more-dropdown" id="more-dropdown" hidden></div>
+    <div class="toast" id="toast" hidden></div>
+  </main>
+
+  <script>
+    const spots = {
+      palace: {
+        name: "颐和园",
+        image: "image-palace",
+        rating: "4.7",
+        visits: "392人打车去过",
+        distance: "6.5km",
+        address: "北京市海淀区新建宫门路",
+        desc: "走入清朝皇帝的皇家园林",
+        price: "¥58",
+        tags: ["园林花园", "历史建筑", "遛娃宝藏地"]
+      },
+      forbidden: {
+        name: "故宫博物院",
+        image: "image-forbidden",
+        rating: "4.9",
+        visits: "3.8万人打车去过",
+        distance: "12.4km",
+        address: "北京市东城区景山前街",
+        desc: "沿中轴线走进明清皇家宫城",
+        price: "¥60",
+        tags: ["必玩", "人文古建", "世界遗产"]
+      },
+      wall: {
+        name: "八达岭长城",
+        image: "image-wall",
+        rating: "4.8",
+        visits: "2.6万人打车去过",
+        distance: "68.5km",
+        address: "北京市延庆区八达岭镇",
+        desc: "登高望远，体验经典长城路线",
+        price: "¥40",
+        tags: ["5A景区", "世界遗产", "必玩"]
+      },
+      temple: {
+        name: "天坛公园",
+        image: "image-temple",
+        rating: "4.8",
+        visits: "1.9万人打车去过",
+        distance: "14.8km",
+        address: "北京市东城区天坛东路",
+        desc: "祈年殿与古柏林构成经典游线",
+        price: "¥34",
+        tags: ["5A景区", "人文古建", "园林花园"]
+      },
+      wang: {
+        name: "王府井",
+        image: "image-wang",
+        rating: "4.7",
+        visits: "1.2万人打车去过",
+        distance: "19.2km",
+        address: "北京市东城区东长安街",
+        desc: "北京知名的老牌购物商圈",
+        price: "¥58",
+        tags: ["城市漫步", "夜游观景"]
+      },
+      chaoyang: {
+        name: "朝阳公园",
+        image: "image-chaoyang",
+        rating: "4.7",
+        visits: "156人打车去过",
+        distance: "20.7km",
+        address: "北京市朝阳区朝阳公园南路",
+        desc: "踏青野餐亲子游玩的好去处",
+        price: "¥88",
+        tags: ["亲子玩乐", "园林花园", "夜游观景"]
+      },
+      nanluo: {
+        name: "南锣鼓巷",
+        image: "image-nanluo",
+        rating: "4.6",
+        visits: "1.3万人打车去过",
+        distance: "16.2km",
+        address: "北京市东城区前圆恩寺胡同",
+        desc: "老北京胡同与小吃的经典路线",
+        price: "¥89",
+        tags: ["城市漫步", "夜游观景", "人文古建"]
+      },
+      zoo: {
+        name: "北京动物园",
+        image: "image-chaoyang",
+        rating: "4.6",
+        visits: "9280人打车去过",
+        distance: "11.6km",
+        address: "北京市西城区西直门外大街",
+        desc: "适合亲子半日游的经典场馆",
+        price: "¥15",
+        tags: ["亲子玩乐", "4A景区", "园林花园"]
+      }
+    };
+
+    const tickets = {
+      palace: {
+        spot: "palace",
+        name: "颐和园成人票 × 2",
+        time: "明天 09:00-16:30",
+        gate: "南门入园",
+        holder: "李*东  138****5210"
+      },
+      forbidden: {
+        spot: "forbidden",
+        name: "故宫博物院门票 × 1",
+        time: "周六 08:30-15:30",
+        gate: "午门入园",
+        holder: "李*东  138****5210"
+      },
+      temple: {
+        spot: "temple",
+        name: "天坛公园联票 × 2",
+        time: "周日 09:00-17:00",
+        gate: "东门入园",
+        holder: "李*东  138****5210"
+      }
+    };
+
+    const routeView = document.querySelector("#route-view");
+    const sheetMask = document.querySelector("#sheet-mask");
+    const sheet = sheetMask.querySelector(".sheet");
+    const filterDropdown = document.querySelector("#filter-dropdown");
+    const moreDropdown = document.querySelector("#more-dropdown");
+    const toast = document.querySelector("#toast");
+    let toastTimer;
+
+    function setRoute(path) {
+      location.hash = path;
+    }
+
+    function showToast(text) {
+      clearTimeout(toastTimer);
+      toast.textContent = text;
+      toast.hidden = false;
+      toastTimer = setTimeout(() => {
+        toast.hidden = true;
+      }, 1600);
+    }
+
+    function pageShell(title, body, className = "") {
+      routeView.className = `route-view ${className}`.trim();
+      routeView.innerHTML = `
+        <div class="route-head">
+          <button class="back" aria-label="返回" data-action="route-back"></button>
+          <div class="route-title">${title}</div>
+          <span></span>
+        </div>
+        <div class="route-body">${body}</div>
+      `;
+      routeView.hidden = false;
+    }
+
+    function hideRoute() {
+      routeView.hidden = true;
+      routeView.innerHTML = "";
+      routeView.className = "route-view";
+    }
+
+    function tagsHtml(tags) {
+      return tags.map((tag) => `<span class="tag">${tag}</span>`).join("");
+    }
+
+    function spotCell(id) {
+      const spot = spots[id];
+      return `
+        <article class="list-cell" data-spot="${id}">
+          <div class="list-media ${spot.image}"></div>
+          <div>
+            <h3 class="list-title">${spot.name}</h3>
+            <p class="list-copy">${spot.rating}分 · ${spot.visits}</p>
+            <p class="list-copy">距您直线${spot.distance} · ${spot.price}起</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function productCard(title, rows) {
+      return `
+        <article class="product-card">
+          <h3 class="product-title">${title}</h3>
+          ${rows.map(([type, oldPrice, price, coupon]) => `
+            <div class="ticket-row">
+              <div>
+                <div class="ticket-type">${type}</div>
+                <div class="green-tags"><span class="green-tag">园内套餐</span><span class="green-tag">有条件退</span></div>
+              </div>
+              <div class="didi-price"><span class="didi-old">${oldPrice}</span>${price}<span class="didi-coupon">${coupon}</span></div>
+              <button class="book-btn" data-action="book" type="button">预订</button>
+            </div>
+          `).join("")}
+        </article>
+      `;
+    }
+
+    function carRow(icon, name, sub, pricePrefix, price, action) {
+      return `
+        <div class="car-row">
+          <div class="car-icon">${icon}</div>
+          <div>
+            <div class="car-name">${name}</div>
+            <div class="car-sub">${sub}</div>
+          </div>
+          <div class="car-price">${pricePrefix}<strong>${price}</strong><br><span style="color:${action === "去呼叫" ? "var(--orange)" : "var(--orange)"};">${action}</span></div>
+        </div>
+      `;
+    }
+
+    function renderSpot(id) {
+      routeView.className = "route-view didi-detail";
+      routeView.innerHTML = `
+        <div class="route-head">
+          <button class="back" aria-label="返回" data-action="route-back"></button>
+          <div></div>
+          <div class="detail-icons"><span>☆</span><span>☵</span><span>···</span></div>
+        </div>
+        <div class="route-body">
+          <div class="photo-rail">
+            <div class="photo-tile image-palace"></div>
+            <div class="photo-tile" style="background-image:url('assets/temple-of-heaven.jpg')"></div>
+            <div class="photo-tile image-nanluo"></div>
+          </div>
+          <section class="didi-spot-head">
+            <h2 class="didi-title">颐和园</h2>
+            <span class="didi-visits">392人打车去过</span>
+            <div class="didi-rating"><div><strong>4.7</strong>很好<br>★★★★★</div></div>
+            <div class="didi-meta">
+              <div class="open-row">
+                <div><span class="open">正常开放</span> 06:00–20:00</div>
+                <div style="color:#8b8b8b;">景区介绍 ›</div>
+              </div>
+              <div class="address-row">
+                <div>
+                  <div>北京市海淀区新建宫门路19号 ›</div>
+                  <div class="muted-big">距您直线21.6km，驾车约35分钟</div>
+                </div>
+                <button class="taxi-mini" data-taxi="palace" type="button">🚘<span>打车</span></button>
+              </div>
+            </div>
+          </section>
+          <section class="ticket-products">
+            ${productCard("颐和园门票+听园人园林文化打卡", [
+              ["成人票", "¥128", "¥88", "优惠40元"],
+              ["学生票", "¥118", "¥73", "优惠45元"],
+              ["老人票", "¥98", "¥58", "优惠40元"]
+            ])}
+            ${productCard("颐和园门票+“颐和密令”解谜研学体验", [
+              ["成人票", "¥198", "¥99", "优惠99元"],
+              ["学生票", "¥168", "¥88", "优惠80元"]
+            ])}
+          </section>
+        </div>
+      `;
+      routeView.hidden = false;
+    }
+
+    function renderTicket(id) {
+      pageShell("订单详情", `
+        <section class="success-head">
+          <div class="success-title"><span class="success-icon">L</span>预定成功</div>
+          <p class="success-sub">您的订单已出票成功，祝您游玩愉快</p>
+        </section>
+        <section class="voucher-card">
+          <div class="voucher-info">
+            <h2 class="voucher-title">慕田峪长城明信片门票成人票</h2>
+            <div class="voucher-row"><span>购买数量</span><strong>1张</strong></div>
+            <div class="voucher-row"><span>使用日期</span><strong class="orange">2026-06-11 星期四</strong></div>
+            <div class="voucher-row"><span>场次</span><strong>上午场</strong></div>
+          </div>
+          <div class="qr-area">
+            <div class="qr-code"></div>
+            <div class="assist-code">辅助码 610203199010090826 <span style="color:#d67154;">复制</span></div>
+          </div>
+        </section>
+        <section class="notice-card">
+          <h3 class="notice-title">使用须知</h3>
+          <div class="notice-row"><span>使用人群</span><div>年龄18周岁（含）以上（按生日计算年龄）</div></div>
+          <div class="notice-row"><span>购买须知</span><div><span class="green-tag">景点门票</span> <span class="green-tag">有条件退</span> 需携带有效证件 ›</div></div>
+          <div class="notice-row"><span>退改规则</span><div>使用日期当天23:59（含）之前申请取消，不收取损失费；使用日期当天23:59之后申请取消，收取100%损失费；</div></div>
+        </section>
+        <div class="fixed-actions">
+          <button class="ghost-btn" data-action="refund" type="button">申请退款</button>
+          <button class="ghost-btn" data-action="service" type="button">联系售后</button>
+          <button class="primary-btn" data-action="book" type="button">再次预订</button>
+        </div>
+      `, "order-detail");
+    }
+
+    function renderTaxi(id) {
+      routeView.className = "route-view taxi-page";
+      routeView.innerHTML = `
+        <section class="taxi-map">
+          <button class="map-back back" aria-label="返回" data-action="route-back"></button>
+          <div class="map-label" style="left: 150px; top: 148px;">颐和园–东宫门<small>预计02:37到达 ›</small></div>
+          <div class="map-label" style="left: 150px; top: 342px;">大河庄苑–南门 ›</div>
+          <div style="position:absolute; left:228px; top:246px; color:#fff; background:#526176; border-radius:4px; padding:6px 12px; font-size:20px;">平台推荐｜3.4公里 9分钟</div>
+        </section>
+        <section class="taxi-panel">
+          <h2 class="taxi-slogan"><span>5秒内有车，</span>附近车多马上走</h2>
+          <div class="taxi-content">
+            <div class="taxi-tabs"><span class="active">推荐</span><span>拼车</span><span>快速</span><span>舒适</span><span>六座</span><span>更多</span><span>快送</span></div>
+            <div>
+              ${carRow("🚕", "滴滴小巴", "站点拼车更便宜", "一口价", "7.6", "去呼叫")}
+              ${carRow("🚗", "特价拼车", "1人  2人", "拼成¥", "7.5", "✓")}
+              ${carRow("🚘", "惊喜特价", "", "固定价¥", "11.9", "✓")}
+              ${carRow("🚙", "特惠快车", "5秒", "固定价¥", "15.3", "✓")}
+              ${carRow("🚗", "滴滴快车", "6秒", "预估¥", "15.6", "✓")}
+              ${carRow("🚕", "更多品牌", "已选0/4个 ›", "预估¥", "14.5~20.3", "□")}
+            </div>
+          </div>
+        </section>
+        <div class="taxi-bottom">
+          <div class="taxi-est">预估¥7-16</div>
+          <button class="taxi-now" data-action="call-car" type="button">立即打车</button>
+        </div>
+      `;
+      routeView.hidden = false;
+    }
+
+    function renderOrders() {
+      pageShell("我的订单", `
+        <article class="order-card-real" data-ticket="palace">
+          <div class="order-top-real">
+            <div>🏯 景点门票</div>
+            <div class="order-status">预定成功</div>
+          </div>
+          <div class="order-line">门票信息： 慕田峪长城明信片门票成人票 <span class="order-price" style="float:right;">¥45</span></div>
+          <div class="order-line">下单时间： 2026年5月21日</div>
+          <div class="order-line">门票数量： 1份</div>
+          <div class="order-buttons">
+            <button class="outline-real" data-action="refund" type="button">申请退款</button>
+            <button class="outline-real outline-orange" data-action="book" type="button">再次预订</button>
+          </div>
+        </article>
+      `, "didi-orders");
+    }
+
+    function renderRank() {
+      pageShell("城市必去榜", `
+        ${["forbidden", "wall", "temple", "palace"].map((id, index) => `
+          <article class="list-cell" data-spot="${id}">
+            <div class="list-media ${spots[id].image}"></div>
+            <div>
+              <h3 class="list-title">TOP ${index + 1} · ${spots[id].name}</h3>
+              <p class="list-copy">${spots[id].desc}</p>
+              <p class="list-copy">${spots[id].price}起 · ${spots[id].visits}</p>
+            </div>
+          </article>
+        `).join("")}
+      `);
+    }
+
+    function renderSearch() {
+      pageShell("搜索景点", `
+        <div class="search" style="margin-bottom: 12px;">
+          <span style="color:#b9b9bf;">输入景点、商圈、主题</span>
+        </div>
+        <div class="route-card-panel" style="margin-top:0;">
+          <h3 class="list-title">热门搜索</h3>
+          <div class="quick-tags" style="padding: 10px 0 0;">
+            <button class="quick-tag" data-spot="forbidden" type="button">故宫</button>
+            <button class="quick-tag" data-spot="wall" type="button">长城</button>
+            <button class="quick-tag" data-spot="temple" type="button">天坛</button>
+            <button class="quick-tag" data-spot="palace" type="button">颐和园</button>
+          </div>
+        </div>
+        <div style="margin-top: 12px;">
+          ${["forbidden", "wall", "temple", "palace"].map(spotCell).join("")}
+        </div>
+      `);
+    }
+
+    function renderHash() {
+      const hash = location.hash.replace(/^#\/?/, "");
+      if (!hash) {
+        hideRoute();
+        return;
+      }
+      const [type, id] = hash.split("/");
+      if (type === "spot") renderSpot(id);
+      if (type === "ticket") renderTicket(id);
+      if (type === "taxi") renderTaxi(id);
+      if (type === "orders") renderOrders();
+      if (type === "rank") renderRank();
+      if (type === "search") renderSearch();
+    }
+
+    function showSheet(title, options, activeText, onSelect) {
+      sheetMask.className = "sheet-mask";
+      sheet.className = "sheet";
+      sheet.innerHTML = `
+        <h3 class="sheet-title">${title}</h3>
+        <div class="sheet-options">
+          ${options.map((option) => `
+            <button class="sheet-option ${option === activeText ? "active" : ""}" type="button" data-sheet-value="${option}">${option}</button>
+          `).join("")}
+        </div>
+      `;
+      sheetMask.hidden = false;
+      sheet.querySelectorAll(".sheet-option").forEach((option) => {
+        option.addEventListener("click", () => {
+          onSelect(option.dataset.sheetValue);
+          sheetMask.hidden = true;
+        });
+      });
+    }
+
+    function showCitySheet() {
+      showSheet("选择城市", ["北京市", "上海市", "广州市", "深圳市", "杭州市"], "北京市", (value) => {
+        document.querySelector(".city").innerHTML = `${value} <i class="caret"></i>`;
+        showToast(`已切换到${value}`);
+      });
+    }
+
+    function showMoreDropdown(button) {
+      const isOpen = !moreDropdown.hidden;
+      if (isOpen) {
+        moreDropdown.hidden = true;
+        return;
+      }
+      const rect = button.getBoundingClientRect();
+      moreDropdown.style.top = `${rect.bottom + 8}px`;
+      moreDropdown.style.left = `${rect.right + 2}px`;
+      moreDropdown.innerHTML = `
+        <button class="compact-menu-option" type="button" data-menu-value="我的收藏">☆ 我的收藏</button>
+        <button class="compact-menu-option" type="button" data-menu-value="我的评价">♙ 我的评价</button>
+        <button class="compact-menu-option" type="button" data-menu-value="分享好友">☷ 分享好友</button>
+        <button class="compact-menu-option" type="button" data-menu-value="常用联系人">▧ 常用联系人</button>
+        <button class="compact-menu-option" type="button" data-menu-value="反馈问题">▢ 反馈问题</button>
+      `;
+      moreDropdown.hidden = false;
+      moreDropdown.querySelectorAll(".compact-menu-option").forEach((option) => {
+        option.addEventListener("click", () => {
+          showToast(option.dataset.menuValue);
+          moreDropdown.hidden = true;
+        });
+      });
+    }
+
+    function showFilterSheet(filter, button) {
+      const config = {
+        distance: ["位置距离", "离我最近", "5km内", "10km内", "地铁可达"],
+        category: ["全部分类", "园林花园", "人文古建", "夜游观景", "城市漫步", "亲子玩乐", "博物展馆", "地标打卡", "自然风光", "胡同街区", "文化体验", "主题游乐"],
+        sort: ["综合排序", "销量最高", "评分最高", "价格低到高", "打车热度"]
+      };
+      const isSameOpen = filterDropdown.dataset.filter === filter && !filterDropdown.hidden;
+      if (isSameOpen) {
+        filterDropdown.hidden = true;
+        return;
+      }
+      filterDropdown.dataset.filter = filter;
+      const wrap = button.closest(".filter-wrap");
+      const wrapRect = wrap.getBoundingClientRect();
+      const buttonRect = button.getBoundingClientRect();
+      filterDropdown.style.left = `${buttonRect.left - wrapRect.left + buttonRect.width / 2}px`;
+      filterDropdown.innerHTML = config[filter].map((option) => `
+        <button class="filter-drop-option ${option === button.textContent.trim() ? "active" : ""}" type="button" data-filter-value="${option}">${option}</button>
+      `).join("");
+      filterDropdown.hidden = false;
+      filterDropdown.querySelectorAll(".filter-drop-option").forEach((option) => {
+        option.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const value = option.dataset.filterValue;
+          button.innerHTML = `${value} <i class="caret"></i>`;
+          filterDropdown.hidden = true;
+          showToast(`已筛选：${value}`);
+        });
+      });
+    }
+
+    document.querySelectorAll(".category-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tab.parentElement.querySelectorAll(".category-tab").forEach((item) => {
+          item.classList.remove("active");
+        });
+        tab.classList.add("active");
+        const category = tab.dataset.category;
+        document.querySelectorAll(".spot-card").forEach((card) => {
+          const categories = card.dataset.categories.split(" ");
+          card.hidden = category !== "all" && !categories.includes(category);
+        });
+      });
+    });
+
+    document.querySelector(".category-expand").addEventListener("click", (event) => {
+      const row = event.currentTarget.closest(".category-row");
+      row.classList.toggle("expanded");
+      event.currentTarget.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (event) => {
+      const taxi = event.target.closest("[data-taxi]");
+      if (taxi) {
+        event.stopPropagation();
+        setRoute(`/taxi/${taxi.dataset.taxi}`);
+        return;
+      }
+
+      const ticket = event.target.closest("[data-ticket]");
+      if (ticket && !event.target.closest(".spot-card, .rec-card")) {
+        setRoute(`/ticket/${ticket.dataset.ticket}`);
+        return;
+      }
+
+      const spot = event.target.closest("[data-spot]");
+      if (spot) {
+        setRoute(`/spot/${spot.dataset.spot}`);
+        return;
+      }
+
+      const cityAction = event.target.closest('[data-action="city"]');
+      if (cityAction) {
+        showCitySheet();
+        return;
+      }
+
+      const route = event.target.closest("[data-route]");
+      if (route) {
+        setRoute(`/${route.dataset.route}`);
+        return;
+      }
+
+      const filter = event.target.closest("[data-filter]");
+      if (filter) {
+        showFilterSheet(filter.dataset.filter, filter);
+        return;
+      }
+
+      if (!event.target.closest(".filter-wrap")) {
+        filterDropdown.hidden = true;
+      }
+
+      if (!event.target.closest(".more-dropdown, .more")) {
+        moreDropdown.hidden = true;
+      }
+
+      const action = event.target.closest("[data-action]");
+      if (!action) return;
+
+      const name = action.dataset.action;
+      if (name === "back") {
+        if (location.hash) history.back();
+        else showToast("已在首页");
+      }
+      if (name === "route-back") {
+        if (location.hash) history.back();
+        else hideRoute();
+      }
+      if (name === "city") showCitySheet();
+      if (name === "more") showMoreDropdown(action);
+      if (name === "refresh-recommend") showToast("已为你刷新推荐");
+      if (name === "quick-filter") {
+        action.classList.toggle("active");
+        showToast(action.textContent.trim());
+      }
+      if (name === "book") showToast("已进入门票预订流程");
+      if (name === "save-ticket") showToast("门票已保存到相册");
+      if (name === "call-car") showToast("已为你发起叫车");
+    });
+
+    sheetMask.addEventListener("click", (event) => {
+      if (event.target === sheetMask) sheetMask.hidden = true;
+    });
+
+    window.addEventListener("hashchange", renderHash);
+    renderHash();
+  </script>
+</body>
+</html>
